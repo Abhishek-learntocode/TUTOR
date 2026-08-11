@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+from app.models.retrieval import RetrievalFilters
 
 
 class Citation(BaseModel):
@@ -11,9 +12,10 @@ class Citation(BaseModel):
 
 
 class RAGRequest(BaseModel):
-    """User query payload."""
+    """User query payload with optional metadata filters."""
 
     question: str = Field(..., min_length=1, description="Question asked by the user")
+    filters: RetrievalFilters | None = Field(default=None, description="Optional metadata filters for retrieval")
 
 
 class RAGResponse(BaseModel):

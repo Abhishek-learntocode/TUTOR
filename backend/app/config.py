@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Application settings and configuration layer."""
+    """Application settings and configuration layer for Phase 1 & Phase 2."""
 
     ollama_base_url: str = "http://localhost:11434"
     llm_model: str = "qwen2.5:7b-instruct-q5_K_M"
@@ -11,7 +11,13 @@ class Settings(BaseSettings):
 
     chunk_size: int = 800
     chunk_overlap: int = 100
+
+    # Retrieval configuration
     retrieval_top_k: int = 5
+    dense_top_k: int = 10
+    sparse_top_k: int = 10
+    rerank_top_k: int = 5
+    rrf_k: int = 60
 
     vector_store_path: str = "./data/vector_store"
     upload_dir: str = "./data/uploads"

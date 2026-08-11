@@ -6,18 +6,31 @@ logger = logging.getLogger(__name__)
 
 
 class OllamaEmbeddingProvider(EmbeddingProvider):
-    """Embedding provider using local Ollama service."""
+    """Embedding provider using local Ollama service with batch request optimization."""
 
     def __init__(self, base_url: str, model: str):
         self.base_url = base_url.rstrip("/")
         self.model = model
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        """Generate vector embeddings for a list of document chunk texts."""
+        """Generate vector embeddings for a list of document chunk texts in batch."""
         if not texts:
             return []
-        
-        # Batch or individual request handling
+
+        url = f"{self.base_url}/api/embed"
+        payload = {"model": self.model, "input": texts}
+
+        try:
+            with httpx.Client(timeout=120.0) as client:
+                response = client.post(url, json=payload)
+                if response.status_code == 200:
+                    data = response.json()
+                    if "embeddings" in data and len(data["embeddings"]) == len(texts):
+                        return data["embeddings"]
+        except Exception as e:
+            logger.warning(f"Batch embedding request failed ({e}), falling back to individual embeddings.")
+
+        # Fallback to individual requests if batch fails or returns unexpected size
         embeddings = []
         for text in texts:
             embeddings.append(self.embed_query(text))
@@ -35,7 +48,7 @@ class OllamaEmbeddingProvider(EmbeddingProvider):
                     data = response.json()
                     if "embeddings" in data and len(data["embeddings"]) > 0:
                         return data["embeddings"][0]
-                
+
                 # Fallback to legacy endpoint if needed
                 legacy_url = f"{self.base_url}/api/embeddings"
                 legacy_payload = {"model": self.model, "prompt": text}
