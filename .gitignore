@@ -1,0 +1,32 @@
+# Architecture & Prompt Notes
+arch.md
+ai_tutor_architecture.md
+*.ai_*.md
+
+# Python & Environment
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.env
+venv/
+env/
+ENV/
+.venv
+
+# Testing & Cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local RAG Data & Stores
+backend/data/uploads/*
+!backend/data/uploads/.gitkeep
+backend/data/vector_store/*
+!backend/data/vector_store/.gitkeep
+
+# IDE & System files
+.vscode/
+.idea/
+*.swp
+.DS_Store
