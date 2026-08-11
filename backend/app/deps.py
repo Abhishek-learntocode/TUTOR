@@ -2,6 +2,10 @@ from functools import lru_cache
 from app.config import get_settings
 from app.embeddings.ollama import OllamaEmbeddingProvider
 from app.llm.ollama import OllamaLLMProvider
+from app.questions.generator import QuestionGenerator
+from app.questions.repository import QuestionRepository
+from app.questions.service import QuestionService
+from app.questions.validator import QuestionValidator
 from app.rag.chunker import Chunker
 from app.rag.loader import DocumentLoader
 from app.rag.prompt_builder import PromptBuilder
@@ -15,15 +19,9 @@ from app.vector_store.faiss import FAISSVectorStore
 
 
 @lru_cache
-def get_rag_service() -> RAGService:
-    """Dependency provider for singleton RAGService instance with hybrid retrieval."""
+def get_retrieval_service() -> RetrievalService:
+    """Dependency provider for singleton RetrievalService instance."""
     settings = get_settings()
-
-    loader = DocumentLoader()
-    chunker = Chunker(
-        chunk_size=settings.chunk_size,
-        chunk_overlap=settings.chunk_overlap,
-    )
     embeddings = OllamaEmbeddingProvider(
         base_url=settings.ollama_base_url,
         model=settings.embedding_model,
@@ -43,7 +41,7 @@ def get_rag_service() -> RAGService:
     )
     reranker = Reranker()
 
-    retrieval_service = RetrievalService(
+    return RetrievalService(
         dense_retriever=dense_retriever,
         sparse_retriever=sparse_retriever,
         fusion=fusion,
@@ -53,6 +51,27 @@ def get_rag_service() -> RAGService:
         rerank_top_k=settings.rerank_top_k,
     )
 
+
+@lru_cache
+def get_rag_service() -> RAGService:
+    """Dependency provider for singleton RAGService instance."""
+    settings = get_settings()
+    loader = DocumentLoader()
+    chunker = Chunker(
+        chunk_size=settings.chunk_size,
+        chunk_overlap=settings.chunk_overlap,
+    )
+    embeddings = OllamaEmbeddingProvider(
+        base_url=settings.ollama_base_url,
+        model=settings.embedding_model,
+    )
+    vector_store = FAISSVectorStore(
+        storage_path=settings.vector_store_path,
+    )
+    sparse_retriever = SparseRetriever(
+        storage_path=settings.vector_store_path,
+    )
+    retrieval_service = get_retrieval_service()
     llm = OllamaLLMProvider(
         base_url=settings.ollama_base_url,
         model=settings.llm_model,
@@ -69,4 +88,25 @@ def get_rag_service() -> RAGService:
         llm=llm,
         prompt_builder=prompt_builder,
         top_k=settings.retrieval_top_k,
+    )
+
+
+@lru_cache
+def get_question_service() -> QuestionService:
+    """Dependency provider for singleton QuestionService instance."""
+    settings = get_settings()
+    retrieval_service = get_retrieval_service()
+    llm = OllamaLLMProvider(
+        base_url=settings.ollama_base_url,
+        model=settings.llm_model,
+    )
+    generator = QuestionGenerator(llm=llm)
+    validator = QuestionValidator()
+    repository = QuestionRepository(storage_path=settings.vector_store_path)
+
+    return QuestionService(
+        retrieval_service=retrieval_service,
+        generator=generator,
+        validator=validator,
+        repository=repository,
     )
