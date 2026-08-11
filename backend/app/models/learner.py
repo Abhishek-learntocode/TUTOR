@@ -27,6 +27,7 @@ class LearnerState(BaseModel):
     """Persistent contract for a student's topic-level performance and mastery state."""
 
     user_id: str = Field(..., description="Student user ID")
+    preparation_id: str | None = Field(default=None, description="Optional target preparation ID context")
     topic_key: str = Field(..., description="Normalized topic string key")
 
     attempt_count: int = Field(default=0, ge=0, description="Total attempts for this topic")

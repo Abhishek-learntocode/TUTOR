@@ -14,6 +14,8 @@ from app.learners.analyzer import PerformanceAnalyzer
 from app.learners.repository import LearnerRepository
 from app.learners.service import LearnerService
 from app.llm.ollama import OllamaLLMProvider
+from app.preparations.repository import PreparationRepository
+from app.preparations.service import PreparationService
 from app.questions.generator import QuestionGenerator
 from app.questions.repository import QuestionRepository
 from app.questions.service import QuestionService
@@ -270,6 +272,21 @@ def get_exam_service() -> ExamService:
 
 
 @lru_cache
+def get_preparation_repository() -> PreparationRepository:
+    """Dependency provider for singleton PreparationRepository instance."""
+    settings = get_settings()
+    return PreparationRepository(storage_path=settings.vector_store_path)
+
+
+@lru_cache
+def get_preparation_service() -> PreparationService:
+    """Dependency provider for singleton PreparationService instance."""
+    repo = get_preparation_repository()
+    exam_service = get_exam_service()
+    return PreparationService(repository=repo, exam_service=exam_service)
+
+
+@lru_cache
 def get_exam_planner() -> ExamPlanner:
     """Dependency provider for singleton ExamPlanner instance."""
     settings = get_settings()
@@ -313,6 +330,7 @@ def get_tutor_graph() -> TutorGraph:
     adaptive_service = get_adaptive_service()
     session_service = get_session_service()
     exam_planner = get_exam_planner()
+    prep_service = get_preparation_service()
 
     return TutorGraph(
         llm=llm,
@@ -323,4 +341,5 @@ def get_tutor_graph() -> TutorGraph:
         adaptive_service=adaptive_service,
         session_service=session_service,
         exam_planner=exam_planner,
+        preparation_service=prep_service,
     )

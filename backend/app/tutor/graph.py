@@ -17,6 +17,7 @@ from app.models.tutor import (
     TutorIntent,
     TutorState,
 )
+from app.preparations.service import PreparationService
 from app.questions.service import QuestionService
 from app.rag.service import RAGService
 from app.sessions.service import SessionService
@@ -25,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 
 class TutorGraph:
-    """LangGraph StateGraph orchestrator for agentic tutor chat workflow with exam-aware practice capabilities."""
+    """LangGraph StateGraph orchestrator for agentic tutor chat workflow with preparation-aware context."""
 
     def __init__(
         self,
@@ -37,6 +38,7 @@ class TutorGraph:
         adaptive_service: AdaptiveService,
         session_service: SessionService,
         exam_planner: ExamPlanner | None = None,
+        preparation_service: PreparationService | None = None,
     ):
         self.llm = llm
         self.rag_service = rag_service
@@ -46,6 +48,7 @@ class TutorGraph:
         self.adaptive_service = adaptive_service
         self.session_service = session_service
         self.exam_planner = exam_planner
+        self.preparation_service = preparation_service
 
         self.compiled_graph = self._build_graph()
 
@@ -91,7 +94,9 @@ class TutorGraph:
 
     def _understand_node(self, state: TutorState) -> dict:
         """Classify user intent using LLM structured JSON output."""
-        logger.info(f"LangGraph [understand]: user_id='{state.user_id}', message='{state.user_message}'")
+        logger.info(
+            f"LangGraph [understand]: user_id='{state.user_id}', prep='{state.preparation_id}', message='{state.user_message}'"
+        )
 
         prompt = (
             "Classify the student's message into one of these intents:\n"
@@ -172,7 +177,15 @@ class TutorGraph:
 
     def _exam_practice_node(self, state: TutorState) -> dict:
         """Delegate exam-aware practice plan to ExamPlanner."""
-        exam_key = "gate_cse"  # default exam profile key
+        exam_key = "gate_cse"  # default fall-back exam key
+        if state.preparation_id and self.preparation_service:
+            try:
+                prep = self.preparation_service.get(state.preparation_id)
+                if prep.type == "exam" and prep.exam_key:
+                    exam_key = prep.exam_key
+            except Exception:
+                pass
+
         if not self.exam_planner:
             return {
                 "response": "ExamPlanner is not configured for this tutor session.",
@@ -247,11 +260,11 @@ class TutorGraph:
     def _performance_node(self, state: TutorState) -> dict:
         """Delegate learner state summary to LearnerService."""
         try:
-            states = self.learner_service.get_state(user_id=state.user_id)
+            states = self.learner_service.get_state(user_id=state.user_id, preparation_id=state.preparation_id)
             if not states:
-                resp_text = "No topic performance history available yet. Complete some practice questions first."
+                resp_text = "No topic performance history available yet for this preparation."
             else:
-                lines = [f"Your current topic performance for user '{state.user_id}':"]
+                lines = [f"Your topic performance for user '{state.user_id}':"]
                 for s in states:
                     lines.append(
                         f"- Topic '{s.topic_key}': Mastery={s.mastery_score:.2f}, Accuracy={s.accuracy:.2f} ({s.correct_count}/{s.attempt_count})"
@@ -284,10 +297,17 @@ class TutorGraph:
 
         return {"response": resp_text, "next_action": "respond"}
 
-    def invoke(self, user_id: str, message: str, session_id: str | None = None) -> TutorChatResponse:
+    def invoke(
+        self,
+        user_id: str,
+        message: str,
+        session_id: str | None = None,
+        preparation_id: str | None = None,
+    ) -> TutorChatResponse:
         """Invoke compiled LangGraph workflow for incoming user chat message."""
         initial_state = TutorState(
             user_id=user_id,
+            preparation_id=preparation_id,
             session_id=session_id,
             user_message=message,
         )
@@ -303,6 +323,7 @@ class TutorGraph:
         return TutorChatResponse(
             response=response_text,
             action=action_name,
+            preparation_id=preparation_id,
             session_id=session_id,
             question=question,
             evaluation=evaluation,

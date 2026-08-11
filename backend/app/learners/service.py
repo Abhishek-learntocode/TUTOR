@@ -25,7 +25,7 @@ class LearnerService:
         self.analyzer = analyzer
         self.question_repository = question_repository
 
-    def update_from_attempt(self, attempt: Attempt) -> LearnerState | None:
+    def update_from_attempt(self, attempt: Attempt, preparation_id: str | None = None) -> LearnerState | None:
         """Recalculate and update LearnerState for the attempt's target topic."""
         question = self.question_repository.get(attempt.question_id)
         if not question or not question.topic:
@@ -56,6 +56,7 @@ class LearnerService:
 
         new_state = LearnerState(
             user_id=attempt.user_id,
+            preparation_id=preparation_id,
             topic_key=target_topic_key,
             attempt_count=metrics.attempt_count,
             correct_count=metrics.correct_count,
@@ -68,17 +69,19 @@ class LearnerService:
 
         self.learner_repository.save(new_state)
         logger.info(
-            f"Updated LearnerState: user='{new_state.user_id}', topic='{target_topic_key}', "
+            f"Updated LearnerState: user='{new_state.user_id}', prep='{preparation_id}', topic='{target_topic_key}', "
             f"attempts={new_state.attempt_count}, mastery={new_state.mastery_score}"
         )
 
         return new_state
 
-    def get_state(self, user_id: str, topic_key: str | None = None) -> list[LearnerState]:
-        """Retrieve topic-level LearnerState records for a given user."""
+    def get_state(
+        self, user_id: str, topic_key: str | None = None, preparation_id: str | None = None
+    ) -> list[LearnerState]:
+        """Retrieve topic-level LearnerState records for a given user and optional preparation_id."""
         if topic_key and topic_key.strip():
             norm_key = normalize_topic(topic_key)
-            state = self.learner_repository.get(user_id, norm_key)
+            state = self.learner_repository.get(user_id, norm_key, preparation_id=preparation_id)
             return [state] if state else []
 
-        return self.learner_repository.get_by_user(user_id)
+        return self.learner_repository.get_by_user(user_id, preparation_id=preparation_id)

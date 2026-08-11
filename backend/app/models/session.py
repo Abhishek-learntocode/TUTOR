@@ -26,6 +26,7 @@ class SessionState(BaseModel):
 
     session_id: str = Field(..., description="Unique session ID")
     user_id: str = Field(..., description="Student user ID")
+    preparation_id: str | None = Field(default=None, description="Optional target preparation ID context")
 
     status: SessionStatus = Field(default=SessionStatus.ACTIVE, description="Lifecycle status of session")
 
@@ -51,6 +52,7 @@ class SessionStartRequest(BaseModel):
     """Request payload to initialize a new tutor study session."""
 
     user_id: str = Field(..., min_length=1, description="Student user ID starting the session")
+    preparation_id: str | None = Field(default=None, description="Optional target preparation ID context")
     max_actions: int = Field(default=20, ge=1, le=50, description="Maximum actions limit for session")
 
 

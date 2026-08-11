@@ -52,6 +52,12 @@ from app.models.exam import (
     MockExamResult,
     ExamReadiness,
 )
+from app.models.preparation import (
+    Preparation,
+    PreparationCreateRequest,
+    PreparationResponse,
+    PreparationListResponse,
+)
 
 __all__ = [
     "Document",
@@ -97,4 +103,8 @@ __all__ = [
     "MockExam",
     "MockExamResult",
     "ExamReadiness",
+    "Preparation",
+    "PreparationCreateRequest",
+    "PreparationResponse",
+    "PreparationListResponse",
 ]

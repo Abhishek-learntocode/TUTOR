@@ -29,6 +29,7 @@ class TutorChatRequest(BaseModel):
     """Request payload for tutor chat agent endpoint."""
 
     user_id: str = Field(..., min_length=1, description="Student user ID")
+    preparation_id: str | None = Field(default=None, description="Optional target preparation ID context")
     session_id: str | None = Field(default=None, description="Optional active session ID")
     message: str = Field(..., min_length=1, description="User text message to tutor")
 
@@ -38,6 +39,7 @@ class TutorChatResponse(BaseModel):
 
     response: str = Field(..., description="Grounded text response generated for student")
     action: str = Field(..., description="Action node executed by graph")
+    preparation_id: str | None = Field(default=None, description="Associated preparation ID")
     session_id: str | None = Field(default=None, description="Associated session ID")
     question: Question | None = Field(default=None, description="Question served if action is question or practice")
     evaluation: EvaluationResult | None = Field(
@@ -49,6 +51,7 @@ class TutorState(BaseModel):
     """LangGraph graph state representation for agentic tutor workflow."""
 
     user_id: str = Field(..., description="Student user ID")
+    preparation_id: str | None = Field(default=None, description="Optional target preparation ID context")
     session_id: str | None = Field(default=None, description="Optional active session ID")
     user_message: str = Field(..., description="Incoming user message")
 

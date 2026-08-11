@@ -8,3 +8,4 @@ class Document(BaseModel):
     filename: str = Field(..., description="Original filename of the document")
     file_type: str = Field(..., description="MIME type or file extension")
     title: str | None = Field(default=None, description="Optional title of document")
+    preparation_id: str | None = Field(default=None, description="Optional target preparation ID context")

@@ -20,6 +20,7 @@ async def tutor_chat(
             user_id=request.user_id,
             message=request.message,
             session_id=request.session_id,
+            preparation_id=request.preparation_id,
         )
         return response
     except Exception as e:
