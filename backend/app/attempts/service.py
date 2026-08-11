@@ -10,23 +10,25 @@ logger = logging.getLogger(__name__)
 
 
 class AttemptService:
-    """Application-level coordinator for student answer submission, evaluation, and attempt tracking."""
+    """Application-level coordinator for student answer submission, evaluation, attempt tracking, and learner model updates."""
 
     def __init__(
         self,
         question_repository: QuestionRepository,
         evaluator: AnswerEvaluator,
         attempt_repository: AttemptRepository,
+        learner_service=None,  # Optional LearnerService injection
     ):
         self.question_repository = question_repository
         self.evaluator = evaluator
         self.attempt_repository = attempt_repository
+        self.learner_service = learner_service
 
     def submit(
         self,
         request: AttemptRequest,
     ) -> AttemptResponse:
-        """Process student attempt: fetch authoritative Question, evaluate answer, persist, and return result."""
+        """Process student attempt: fetch authoritative Question, evaluate answer, persist, update learner state, and return result."""
         logger.info(f"Processing attempt submission: user='{request.user_id}', question='{request.question_id}'")
 
         # 1. Fetch authoritative question from bank
@@ -50,6 +52,13 @@ class AttemptService:
 
         # 4. Save attempt to repository
         self.attempt_repository.save(attempt)
+
+        # 5. Automatically update learner state if LearnerService is wired
+        if self.learner_service:
+            try:
+                self.learner_service.update_from_attempt(attempt)
+            except Exception as e:
+                logger.error(f"Failed to update learner state for attempt '{attempt.id}': {e}")
 
         return AttemptResponse(attempt=attempt)
 

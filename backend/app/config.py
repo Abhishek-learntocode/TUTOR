@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Application settings and configuration layer for Phase 1-4."""
+    """Application settings and configuration layer for Phase 1-6."""
 
     ollama_base_url: str = "http://localhost:11434"
     llm_model: str = "qwen2.5:7b-instruct-q5_K_M"
@@ -21,6 +21,21 @@ class Settings(BaseSettings):
 
     # Answer Evaluation configuration
     numerical_tolerance: float = 0.01
+
+    # Learner Model configuration
+    recent_attempt_window: int = 10
+    mastery_recent_weight: float = 0.6
+    mastery_overall_weight: float = 0.4
+
+    # Adaptive Practice configuration
+    adaptive_default_count: int = 5
+    adaptive_max_count: int = 20
+    mastery_easy_threshold: float = 0.40
+    mastery_medium_threshold: float = 0.70
+    recent_accuracy_difficulty_threshold: float = 0.50
+    priority_mastery_weight: float = 0.50
+    priority_recent_weight: float = 0.30
+    priority_error_weight: float = 0.20
 
     vector_store_path: str = "./data/vector_store"
     upload_dir: str = "./data/uploads"

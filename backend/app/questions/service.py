@@ -70,11 +70,18 @@ class QuestionService:
         self,
         request: QuestionRequest,
     ) -> QuestionResponse:
-        """Search existing questions from the repository database matching request parameters."""
+        """Search existing questions from the repository database matching request parameters with graceful difficulty fallback."""
         existing = self.repository.search(
             topic=request.topic,
             question_type=request.question_type,
             difficulty=request.difficulty,
             limit=request.count,
         )
+        if not existing and request.topic:
+            # Fallback to searching topic without strict difficulty constraint
+            existing = self.repository.search(
+                topic=request.topic,
+                question_type=request.question_type,
+                limit=request.count,
+            )
         return QuestionResponse(questions=existing)

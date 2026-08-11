@@ -17,6 +17,16 @@ from app.models.attempt import (
     AttemptRequest,
     AttemptResponse,
 )
+from app.models.learner import (
+    normalize_topic,
+    PerformanceMetrics,
+    LearnerState,
+    LearnerStateResponse,
+)
+from app.models.adaptive import (
+    PracticePlan,
+    PracticeResponse,
+)
 
 __all__ = [
     "Document",
@@ -37,4 +47,10 @@ __all__ = [
     "Attempt",
     "AttemptRequest",
     "AttemptResponse",
+    "normalize_topic",
+    "PerformanceMetrics",
+    "LearnerState",
+    "LearnerStateResponse",
+    "PracticePlan",
+    "PracticeResponse",
 ]
