@@ -10,6 +10,13 @@ from app.models.question import (
     QuestionRequest,
     QuestionResponse,
 )
+from app.models.attempt import (
+    ErrorType,
+    EvaluationResult,
+    Attempt,
+    AttemptRequest,
+    AttemptResponse,
+)
 
 __all__ = [
     "Document",
@@ -25,4 +32,9 @@ __all__ = [
     "GeneratedQuestion",
     "QuestionRequest",
     "QuestionResponse",
+    "ErrorType",
+    "EvaluationResult",
+    "Attempt",
+    "AttemptRequest",
+    "AttemptResponse",
 ]

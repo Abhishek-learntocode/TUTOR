@@ -1,4 +1,7 @@
 from functools import lru_cache
+from app.attempts.evaluator import AnswerEvaluator
+from app.attempts.repository import AttemptRepository
+from app.attempts.service import AttemptService
 from app.config import get_settings
 from app.embeddings.ollama import OllamaEmbeddingProvider
 from app.llm.ollama import OllamaLLMProvider
@@ -92,6 +95,13 @@ def get_rag_service() -> RAGService:
 
 
 @lru_cache
+def get_question_repository() -> QuestionRepository:
+    """Dependency provider for singleton QuestionRepository instance."""
+    settings = get_settings()
+    return QuestionRepository(storage_path=settings.vector_store_path)
+
+
+@lru_cache
 def get_question_service() -> QuestionService:
     """Dependency provider for singleton QuestionService instance."""
     settings = get_settings()
@@ -102,11 +112,40 @@ def get_question_service() -> QuestionService:
     )
     generator = QuestionGenerator(llm=llm)
     validator = QuestionValidator()
-    repository = QuestionRepository(storage_path=settings.vector_store_path)
+    repository = get_question_repository()
 
     return QuestionService(
         retrieval_service=retrieval_service,
         generator=generator,
         validator=validator,
         repository=repository,
+    )
+
+
+@lru_cache
+def get_attempt_repository() -> AttemptRepository:
+    """Dependency provider for singleton AttemptRepository instance."""
+    settings = get_settings()
+    return AttemptRepository(storage_path=settings.vector_store_path)
+
+
+@lru_cache
+def get_attempt_service() -> AttemptService:
+    """Dependency provider for singleton AttemptService instance."""
+    settings = get_settings()
+    question_repository = get_question_repository()
+    llm = OllamaLLMProvider(
+        base_url=settings.ollama_base_url,
+        model=settings.llm_model,
+    )
+    evaluator = AnswerEvaluator(
+        llm=llm,
+        numerical_tolerance=settings.numerical_tolerance,
+    )
+    attempt_repository = get_attempt_repository()
+
+    return AttemptService(
+        question_repository=question_repository,
+        evaluator=evaluator,
+        attempt_repository=attempt_repository,
     )
