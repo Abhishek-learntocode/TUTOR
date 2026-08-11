@@ -27,6 +27,31 @@ from app.models.adaptive import (
     PracticePlan,
     PracticeResponse,
 )
+from app.models.session import (
+    SessionStatus,
+    SessionAction,
+    SessionState,
+    SessionStartRequest,
+    SessionAnswerRequest,
+    SessionResponse,
+)
+from app.models.tutor import (
+    TutorIntent,
+    IntentResult,
+    TutorChatRequest,
+    TutorChatResponse,
+    TutorState,
+)
+from app.models.exam import (
+    ExamProfile,
+    ExamPracticePlan,
+    ExamPracticeRequest,
+    ExamPracticeResponse,
+    MockExamRequest,
+    MockExam,
+    MockExamResult,
+    ExamReadiness,
+)
 
 __all__ = [
     "Document",
@@ -53,4 +78,23 @@ __all__ = [
     "LearnerStateResponse",
     "PracticePlan",
     "PracticeResponse",
+    "SessionStatus",
+    "SessionAction",
+    "SessionState",
+    "SessionStartRequest",
+    "SessionAnswerRequest",
+    "SessionResponse",
+    "TutorIntent",
+    "IntentResult",
+    "TutorChatRequest",
+    "TutorChatResponse",
+    "TutorState",
+    "ExamProfile",
+    "ExamPracticePlan",
+    "ExamPracticeRequest",
+    "ExamPracticeResponse",
+    "MockExamRequest",
+    "MockExam",
+    "MockExamResult",
+    "ExamReadiness",
 ]

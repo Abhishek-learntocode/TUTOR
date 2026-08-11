@@ -1,0 +1,29 @@
+{
+    "exam_key": "gate_cse",
+    "name": "GATE Computer Science & Information Technology",
+    "subjects": [
+        "operating systems",
+        "computer networks",
+        "dbms",
+        "optimization",
+        "optics"
+    ],
+    "topic_weights": {
+        "operating systems": 0.30,
+        "computer networks": 0.20,
+        "dbms": 0.25,
+        "optimization": 0.15,
+        "optics": 0.10
+    },
+    "question_types": [
+        "mcq",
+        "numerical"
+    ],
+    "difficulty_distribution": {
+        "easy": 0.20,
+        "medium": 0.50,
+        "hard": 0.30
+    },
+    "question_count": 65,
+    "duration_minutes": 180
+}

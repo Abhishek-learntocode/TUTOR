@@ -4,6 +4,9 @@ from app.api.questions import router as questions_router
 from app.api.attempts import router as attempts_router
 from app.api.learners import router as learners_router
 from app.api.adaptive import router as adaptive_router
+from app.api.sessions import router as sessions_router
+from app.api.tutor import router as tutor_router
+from app.api.exams import router as exams_router
 
 __all__ = [
     "documents_router",
@@ -12,4 +15,7 @@ __all__ = [
     "attempts_router",
     "learners_router",
     "adaptive_router",
+    "sessions_router",
+    "tutor_router",
+    "exams_router",
 ]

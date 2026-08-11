@@ -7,6 +7,9 @@ from app.attempts.repository import AttemptRepository
 from app.attempts.service import AttemptService
 from app.config import get_settings
 from app.embeddings.ollama import OllamaEmbeddingProvider
+from app.exams.mock import MockExamService
+from app.exams.planner import ExamPlanner
+from app.exams.service import ExamService
 from app.learners.analyzer import PerformanceAnalyzer
 from app.learners.repository import LearnerRepository
 from app.learners.service import LearnerService
@@ -24,6 +27,9 @@ from app.retrieval.fusion import ResultFusion
 from app.retrieval.reranker import Reranker
 from app.retrieval.service import RetrievalService
 from app.retrieval.sparse import SparseRetriever
+from app.sessions.policy import SessionPolicy
+from app.sessions.service import SessionService
+from app.tutor.graph import TutorGraph
 from app.vector_store.faiss import FAISSVectorStore
 
 
@@ -229,4 +235,92 @@ def get_adaptive_service() -> AdaptiveService:
         topic_selector=topic_selector,
         planner=planner,
         question_service=question_service,
+    )
+
+
+@lru_cache
+def get_session_policy() -> SessionPolicy:
+    """Dependency provider for singleton SessionPolicy instance."""
+    return SessionPolicy()
+
+
+@lru_cache
+def get_session_service() -> SessionService:
+    """Dependency provider for singleton SessionService instance."""
+    adaptive_service = get_adaptive_service()
+    attempt_service = get_attempt_service()
+    rag_service = get_rag_service()
+    policy = get_session_policy()
+    question_service = get_question_service()
+
+    return SessionService(
+        adaptive_service=adaptive_service,
+        attempt_service=attempt_service,
+        rag_service=rag_service,
+        policy=policy,
+        question_service=question_service,
+    )
+
+
+@lru_cache
+def get_exam_service() -> ExamService:
+    """Dependency provider for singleton ExamService instance."""
+    settings = get_settings()
+    return ExamService(profile_dir=settings.exam_profile_dir)
+
+
+@lru_cache
+def get_exam_planner() -> ExamPlanner:
+    """Dependency provider for singleton ExamPlanner instance."""
+    settings = get_settings()
+    exam_service = get_exam_service()
+    learner_service = get_learner_service()
+    return ExamPlanner(
+        exam_service=exam_service,
+        learner_service=learner_service,
+        weakness_weight=settings.exam_weakness_weight,
+        importance_weight=settings.exam_importance_weight,
+    )
+
+
+@lru_cache
+def get_mock_exam_service() -> MockExamService:
+    """Dependency provider for singleton MockExamService instance."""
+    exam_service = get_exam_service()
+    planner = get_exam_planner()
+    question_service = get_question_service()
+    attempt_service = get_attempt_service()
+    return MockExamService(
+        exam_service=exam_service,
+        planner=planner,
+        question_service=question_service,
+        attempt_service=attempt_service,
+    )
+
+
+@lru_cache
+def get_tutor_graph() -> TutorGraph:
+    """Dependency provider for singleton TutorGraph LangGraph orchestrator."""
+    settings = get_settings()
+    llm = OllamaLLMProvider(
+        base_url=settings.ollama_base_url,
+        model=settings.llm_model,
+    )
+    rag_service = get_rag_service()
+    question_service = get_question_service()
+    attempt_service = get_attempt_service()
+    learner_service = get_learner_service()
+    adaptive_service = get_adaptive_service()
+    session_service = get_session_service()
+    exam_planner = get_exam_planner()
+
+    return TutorGraph(
+        llm=llm,
+        rag_service=rag_service,
+        question_service=question_service,
+        attempt_service=attempt_service,
+        learner_service=learner_service,
+        adaptive_service=adaptive_service,
+        session_service=session_service,
+        exam_planner=exam_planner,
     )
